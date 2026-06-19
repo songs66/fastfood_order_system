@@ -1,0 +1,52 @@
+{# 登录页：提供顾客/经理测试账号提示，并负责建立会话。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section auth-shell">
+    <div class="container">
+        <div class="row g-0 justify-content-center">
+            <div class="col-xl-10">
+                <div class="surface-card auth-card p-0 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-lg-5 auth-aside p-4 p-lg-5">
+                            <div class="hero-kicker">欢迎回来</div>
+                            <h1 class="mt-3 mb-3">登录后继续点餐</h1>
+                            <p class="soft-text mb-0">
+                                登录后可以浏览菜单、定制套餐、提交订单、查看历史订单，并在经理账号下进入后台管理。
+                            </p>
+                            <div class="auth-points">
+                                <div class="auth-point">
+                                    <div class="fw-semibold mb-1">顾客测试账号</div>
+                                    <div class="soft-text">zhangsan / 123456</div>
+                                </div>
+                                <div class="auth-point">
+                                    <div class="fw-semibold mb-1">经理测试账号</div>
+                                    <div class="soft-text">admin / 123456</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7 p-4 p-lg-5">
+                            <h2 class="fw-bold mb-3">用户登录</h2>
+                            <p class="soft-text mb-4">输入用户名和密码，系统会根据账号角色进入对应页面。</p>
+                            <form method="post" action="/auth/login" class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-control" name="username" placeholder="请输入用户名" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">密码</label>
+                                    <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+                                </div>
+                                <div class="col-12 d-flex flex-column flex-sm-row gap-3 pt-2">
+                                    <button type="submit" class="btn btn-dark px-4">登录</button>
+                                    <a href="/auth/register" class="btn btn-outline-dark px-4">没有账号？去注册</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+### 首页
+GET http://127.0.0.1:8000/
+
+### 健康检查
+GET http://127.0.0.1:8000/health
+
+### 数据库连接检查
+GET http://127.0.0.1:8000/db-check
+
+### 登录页
+GET http://127.0.0.1:8000/auth/login
+
+### 注册页
+GET http://127.0.0.1:8000/auth/register

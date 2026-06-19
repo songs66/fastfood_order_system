@@ -1,0 +1,137 @@
+{# 订单详情页：展示单点菜品、饮料、套餐和订单状态等完整信息。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>订单详情</h1>
+                <p>订单号：{{ order.order_no }} / 配送分店：{{ order.branch.name }}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/orders" class="btn btn-outline-dark px-4">返回订单列表</a>
+                {% if order.status in ["pending", "preparing"] %}
+                    <form method="post" action="/orders/{{ order.id }}/cancel" class="mb-0">
+                        <button type="submit" class="btn btn-outline-danger px-4">取消订单</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="surface-card mb-4">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">普通菜品</h4>
+                            <div class="soft-text">单独购买的菜品与调料明细。</div>
+                        </div>
+                    </div>
+                    <div class="stack-list">
+                        {% for item in order.order_dishes %}
+                            <div class="info-block">
+                                <div class="summary-row">
+                                    <div class="fw-semibold">{{ item.dish.name }} × {{ item.quantity }}</div>
+                                    <div class="fw-semibold">￥{{ item.final_price|money }}</div>
+                                </div>
+                                <div class="soft-text small mt-1">
+                                    调料：
+                                    {% for condiment_row in item.condiments %}
+                                        {{ condiment_row.condiment.name }}{% if not loop.last %}、{% endif %}
+                                    {% else %}
+                                        无
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="info-block soft-text">本订单没有普通菜品。</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="surface-card mb-4">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">饮料</h4>
+                            <div class="soft-text">订单中的附加饮料明细。</div>
+                        </div>
+                    </div>
+                    <div class="stack-list">
+                        {% for item in order.order_drinks %}
+                            <div class="info-block summary-row">
+                                <div class="fw-semibold">{{ item.drink.name }} × {{ item.quantity }}</div>
+                                <div class="fw-semibold">￥{{ item.final_price|money }}</div>
+                            </div>
+                        {% else %}
+                            <div class="info-block soft-text">本订单没有饮料。</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">套餐</h4>
+                            <div class="soft-text">套餐内菜品、调料以及汤品信息。</div>
+                        </div>
+                    </div>
+                    <div class="stack-list">
+                        {% for item in order.order_combos %}
+                            <div class="info-block">
+                                <div class="summary-row">
+                                    <div class="fw-semibold">{{ item.combo_type.name }} × {{ item.quantity }}</div>
+                                    <div class="fw-semibold">￥{{ item.final_price|money }}</div>
+                                </div>
+                                <div class="soft-text small mt-2">米饭：包含 / 汤品：{{ item.soup_name or "当日汤品" }}</div>
+                                <ul class="mb-0 mt-2 soft-text small">
+                                    {% for dish_row in item.combo_dishes %}
+                                        <li>
+                                            {{ dish_row.dish.name }}
+                                            {% if dish_row.condiments %}
+                                                （
+                                                {% for condiment_row in dish_row.condiments %}
+                                                    {{ condiment_row.condiment.name }}{% if not loop.last %}、{% endif %}
+                                                {% endfor %}
+                                                ）
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% else %}
+                            <div class="info-block soft-text">本订单没有套餐。</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="surface-card summary-panel">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">订单信息</h4>
+                            <div class="soft-text">订单概况与备注。</div>
+                        </div>
+                    </div>
+                    <div class="stack-list">
+                        <div class="info-block">
+                            <div class="soft-text small mb-1">当前状态</div>
+                            <span class="status-pill {{ order.status }}">{{ order.status|status_label }}</span>
+                        </div>
+                        <div class="info-block">
+                            <div class="soft-text small mb-1">下单时间</div>
+                            <div class="fw-semibold">{{ order.created_at|bj_datetime }}</div>
+                        </div>
+                        <div class="info-block">
+                            <div class="soft-text small mb-1">备注</div>
+                            <div>{{ order.remark or "无备注" }}</div>
+                        </div>
+                    </div>
+                    <div class="summary-total">订单总额：￥{{ order.total_amount|money }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

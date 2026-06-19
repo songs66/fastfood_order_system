@@ -1,0 +1,78 @@
+{# 后台首页：经理查看统计指标和最近订单的总入口。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>经理后台</h1>
+                <p>查看销售概况，处理订单状态，并进入基础数据和折扣管理页面。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/manager/catalog" class="btn btn-outline-dark px-4">基础数据维护</a>
+                <a href="/manager/orders" class="btn btn-outline-dark px-4">订单处理</a>
+                <a href="/manager/discounts" class="btn btn-warning px-4">折扣管理</a>
+            </div>
+        </div>
+
+        <div class="metric-grid mb-4">
+            <div class="metric-card">
+                <div class="metric-label">订单总数</div>
+                <div class="metric-value">{{ summary.total_orders }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">累计销售额</div>
+                <div class="metric-value">￥{{ summary.total_sales|money }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">已完成订单</div>
+                <div class="metric-value">{{ summary.completed_orders }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">待处理订单</div>
+                <div class="metric-value">{{ summary.pending_orders }}</div>
+            </div>
+        </div>
+
+        <div class="surface-card table-shell">
+            <div class="card-title-line">
+                <div>
+                    <h4 class="fw-bold">最近订单</h4>
+                    <div class="soft-text">帮助经理快速掌握门店当前订单情况。</div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-stack-sm align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>订单号</th>
+                        <th>顾客</th>
+                        <th>分店</th>
+                        <th>状态</th>
+                        <th>金额</th>
+                        <th>时间</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td data-label="订单号" class="fw-semibold">{{ order.order_no }}</td>
+                            <td data-label="顾客">{{ order.user.full_name }}</td>
+                            <td data-label="分店">{{ order.branch.name }}</td>
+                            <td data-label="状态"><span class="status-pill {{ order.status }}">{{ order.status|status_label }}</span></td>
+                            <td data-label="金额">￥{{ order.total_amount|money }}</td>
+                            <td data-label="时间">{{ order.created_at|bj_datetime }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 soft-text">当前还没有订单记录。</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

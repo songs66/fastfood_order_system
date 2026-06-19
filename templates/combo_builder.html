@@ -1,0 +1,73 @@
+{# 套餐定制页：按套餐要求选择具体菜品，并为每道菜勾选调料。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>{{ combo.name }}</h1>
+                <p>请选择恰好 {{ combo.dish_count }} 道菜。每道已选菜品都可以继续附加调料。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/menu" class="btn btn-outline-dark px-4">返回菜单</a>
+            </div>
+        </div>
+
+        <form method="post" action="/menu/add-combo/{{ combo.id }}">
+            <div class="surface-card mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">套餐数量</label>
+                        <input type="number" class="form-control" name="quantity" min="1" value="1">
+                    </div>
+                    <div class="col-md-9">
+                        <div class="info-block">
+                            <div class="fw-semibold mb-1">套餐说明</div>
+                            <div class="soft-text">基础价格为 ￥{{ combo.base_price|money }}，默认包含米饭与当日汤品，配送门店会在结算页统一选择。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-grid combos">
+                {% for dish in dishes %}
+                    <div class="menu-card">
+                        <div class="surface-card">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="dish_ids" value="{{ dish.id }}" id="combo-dish-{{ dish.id }}">
+                                <label class="form-check-label fw-bold" for="combo-dish-{{ dish.id }}">
+                                    {{ dish.name }}
+                                </label>
+                            </div>
+                            <div class="compact-badges mb-2">
+                                <span class="token-chip">{{ dish.category }}</span>
+                                <span class="token-chip">￥{{ dish.price|money }}</span>
+                            </div>
+                            <p class="soft-text mb-3">{{ dish.description or "暂无描述" }}</p>
+                            <label class="form-label">给这道菜附加调料</label>
+                            <div class="compact-list">
+                                {% for condiment in dish.condiments %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="dish_{{ dish.id }}_condiments" value="{{ condiment.id }}" id="combo-dish-{{ dish.id }}-condiment-{{ condiment.id }}">
+                                        <label class="form-check-label small" for="combo-dish-{{ dish.id }}-condiment-{{ condiment.id }}">
+                                            {{ condiment.name }}{% if condiment.extra_price > 0 %}（+￥{{ condiment.extra_price|money }}）{% endif %}
+                                        </label>
+                                    </div>
+                                {% else %}
+                                    <div class="soft-text small">该菜暂无可选调料。</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="page-actions mt-4">
+                <button type="submit" class="btn btn-warning px-4">加入购物车</button>
+                <a href="/cart" class="btn btn-outline-dark px-4">查看购物车</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{# 购物车页：汇总本次选择的商品，并支持更新数量、删除和进入结算。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>购物车</h1>
+                <p>核对菜品、套餐和饮料的数量，确认无误后进入结算页。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/menu" class="btn btn-outline-dark px-4">继续点餐</a>
+            </div>
+        </div>
+
+        {% if cart %}
+            <form method="post" action="/cart/update">
+                <div class="surface-card table-shell">
+                    <div class="table-responsive">
+                        <table class="table table-stack-sm align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>类型</th>
+                                <th>名称</th>
+                                <th>说明</th>
+                                <th>单价</th>
+                                <th>数量</th>
+                                <th>小计</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in cart %}
+                                <tr>
+                                    <td data-label="类型" class="fw-semibold text-uppercase">{{ item.item_type }}</td>
+                                    <td data-label="名称" class="fw-semibold">{{ item.name }}</td>
+                                    <td data-label="说明" class="soft-text">{{ item.description }}</td>
+                                    <td data-label="单价">￥{{ item.unit_total }}</td>
+                                    <td data-label="数量" style="width: 120px;">
+                                        <input type="number" class="form-control quantity-field" name="quantity_{{ item.row_id }}" min="0" value="{{ item.quantity }}">
+                                    </td>
+                                    <td data-label="小计" class="fw-semibold">￥{{ item.line_total }}</td>
+                                    <td data-label="操作" class="text-end">
+                                        <div class="table-actions justify-content-end">
+                                            <button type="submit" class="btn btn-outline-dark btn-sm">更新</button>
+                                            <button type="submit" formaction="/cart/remove/{{ item.row_id }}" formmethod="post" class="btn btn-outline-danger btn-sm">移除</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </form>
+
+            <div class="surface-card mt-4">
+                <div class="data-row flex-wrap">
+                    <form method="post" action="/cart/clear" class="mb-0">
+                        <button type="submit" class="btn btn-outline-danger px-4">清空购物车</button>
+                    </form>
+                    <div class="page-actions">
+                        <div class="summary-total py-0 mt-0 border-0">合计：￥{{ cart_total_amount|money }}</div>
+                        <a href="/cart/checkout" class="btn btn-warning px-4">去结算</a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="surface-card text-center py-5">
+                <h3 class="fw-bold mb-2">购物车还是空的</h3>
+                <p class="soft-text mb-4">先去菜单里选一些菜品、饮料或套餐，再回来统一结算。</p>
+                <a href="/menu" class="btn btn-dark px-4">去菜单点餐</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

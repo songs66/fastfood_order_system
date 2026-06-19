@@ -1,0 +1,53 @@
+{# 顾客订单列表页：按时间倒序展示当前用户的历史订单。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>我的订单</h1>
+                <p>查看历史订单、当前状态以及每笔订单的详细内容。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/menu" class="btn btn-outline-dark px-4">继续下单</a>
+            </div>
+        </div>
+
+        <div class="surface-card table-shell">
+            <div class="table-responsive">
+                <table class="table table-stack-sm align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>订单号</th>
+                        <th>分店</th>
+                        <th>状态</th>
+                        <th>金额</th>
+                        <th>下单时间</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td data-label="订单号" class="fw-semibold">{{ order.order_no }}</td>
+                            <td data-label="分店">{{ order.branch.name }}</td>
+                            <td data-label="状态"><span class="status-pill {{ order.status }}">{{ order.status|status_label }}</span></td>
+                            <td data-label="金额">￥{{ order.total_amount|money }}</td>
+                            <td data-label="下单时间">{{ order.created_at|bj_datetime }}</td>
+                            <td data-label="操作" class="text-end">
+                                <a href="/orders/{{ order.id }}" class="btn btn-outline-dark btn-sm">详情</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 soft-text">当前还没有订单记录。</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

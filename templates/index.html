@@ -1,0 +1,116 @@
+{# 首页：展示项目简介、功能概览，以及已登录用户的最近订单入口。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="hero-panel hero-splash">
+            <div class="hero-grid">
+                <div>
+                    <div class="hero-kicker">课程设计第 11 题</div>
+                    <h1 class="mt-3 mb-3">快餐订购系统</h1>
+                    <p class="hero-lead mb-4">
+                        这是一个围绕快餐配送与门店管理构建的课程设计项目。系统覆盖顾客注册登录、
+                        菜单浏览、套餐定制、分店选择、订单提交与取消，以及经理侧的订单处理、折扣审批和基础数据维护。
+                    </p>
+                    <div class="page-actions">
+                        {% if current_user %}
+                            <a href="/menu" class="btn btn-warning btn-lg px-4">进入菜单</a>
+                            <a href="/orders" class="btn btn-outline-dark btn-lg px-4">查看我的订单</a>
+                        {% else %}
+                            <a href="/auth/login" class="btn btn-dark btn-lg px-4">立即登录</a>
+                            <a href="/auth/register" class="btn btn-outline-dark btn-lg px-4">注册新用户</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="compact-list">
+                    <div class="quick-list-item">
+                        <div class="fw-semibold mb-1">顾客端</div>
+                        <div class="soft-text">支持登录后浏览菜品、组合套餐、加入饮料、维护购物车并提交订单。</div>
+                    </div>
+                    <div class="quick-list-item">
+                        <div class="fw-semibold mb-1">分店配送</div>
+                        <div class="soft-text">可按分店下单，每个套餐默认包含米饭和分店当天供应的汤品。</div>
+                    </div>
+                    <div class="quick-list-item">
+                        <div class="fw-semibold mb-1">经理后台</div>
+                        <div class="soft-text">支持订单状态处理、折扣设置、菜品调料维护和基础数据管理。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-grid three mt-4">
+            <div class="surface-card">
+                <div class="card-title-line">
+                    <h4 class="fw-bold">核心业务</h4>
+                </div>
+                <div class="stack-list">
+                    <div class="info-block">客户注册成功后才能登录系统、浏览菜单和下单。</div>
+                    <div class="info-block">订单支持普通菜品、饮料和两菜/三菜套餐混合购买。</div>
+                    <div class="info-block">客户可在订单未完成前主动取消订单。</div>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="card-title-line">
+                    <h4 class="fw-bold">套餐规则</h4>
+                </div>
+                <div class="stack-list">
+                    <div class="info-block">两菜套餐和三菜套餐都可以自由选择菜品组合。</div>
+                    <div class="info-block">每道菜可以附加一种或多种调料。</div>
+                    <div class="info-block">当日汤品随分店和日期动态变化。</div>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="card-title-line">
+                    <h4 class="fw-bold">数据库实现</h4>
+                </div>
+                <div class="stack-list">
+                    <div class="info-block">覆盖用户、分店、菜品、饮料、调料、套餐、订单和折扣实体。</div>
+                    <div class="info-block">SQL 脚本已包含建表、样例数据、视图、存储过程和触发器。</div>
+                    <div class="info-block">便于后续继续补 E-R 图、数据字典和课程设计报告。</div>
+                </div>
+            </div>
+        </div>
+
+        {% if current_user and recent_orders %}
+            <div class="surface-card table-shell mt-4">
+                <div class="card-title-line">
+                    <div>
+                        <h4 class="fw-bold">最近订单</h4>
+                        <div class="soft-text">快速回到最近一次下单记录。</div>
+                    </div>
+                    <a href="/orders" class="btn btn-outline-dark btn-sm px-3">查看全部</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>订单号</th>
+                            <th>状态</th>
+                            <th>金额</th>
+                            <th>下单时间</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td class="fw-semibold">{{ order.order_no }}</td>
+                                <td><span class="status-pill {{ order.status }}">{{ order.status|status_label }}</span></td>
+                                <td>￥{{ order.total_amount|money }}</td>
+                                <td>{{ order.created_at|bj_datetime }}</td>
+                                <td class="text-end"><a href="/orders/{{ order.id }}" class="btn btn-outline-dark btn-sm">详情</a></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

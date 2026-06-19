@@ -1,0 +1,227 @@
+{# 后台基础数据维护页：统一维护分店、汤品、菜品、调料、饮料和套餐。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>基础数据维护</h1>
+                <p>维护分店、汤品、菜品、调料、饮料和套餐，确保顾客端菜单内容完整可用。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/manager" class="btn btn-outline-dark px-4">返回后台首页</a>
+            </div>
+        </div>
+
+        <div class="catalog-grid mb-4">
+            <div class="catalog-secondary">
+                <div class="surface-card">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">分店维护</h4>
+                            <div class="soft-text">新增门店并切换启用状态。</div>
+                        </div>
+                    </div>
+                    <form method="post" action="/manager/branches" class="row g-3 mb-4">
+                        <div class="col-md-4"><input class="form-control" name="name" placeholder="分店名称" required></div>
+                        <div class="col-md-5"><input class="form-control" name="address" placeholder="分店地址" required></div>
+                        <div class="col-md-3"><input class="form-control" name="phone" placeholder="联系电话"></div>
+                        <div class="col-12"><button class="btn btn-warning px-4" type="submit">新增分店</button></div>
+                    </form>
+                    <div class="stack-list">
+                        {% for branch in branches %}
+                            <div class="info-block">
+                                <div class="summary-row">
+                                    <div>
+                                        <div class="fw-semibold">{{ branch.name }}</div>
+                                        <div class="soft-text small">{{ branch.address }}</div>
+                                        <div class="soft-text small">{{ branch.phone or "暂无联系电话" }}</div>
+                                    </div>
+                                    <form method="post" action="/manager/branches/{{ branch.id }}/toggle" class="mb-0">
+                                        <button class="btn btn-sm {% if branch.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                                            {% if branch.is_active %}停用{% else %}启用{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">当日汤品维护</h4>
+                            <div class="soft-text">为每个分店录入当天供应的汤品。</div>
+                        </div>
+                    </div>
+                    <form method="post" action="/manager/soups" class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <select class="form-select" name="branch_id" required>
+                                {% for branch in branches %}
+                                    <option value="{{ branch.id }}">{{ branch.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4"><input class="form-control" name="soup_name" placeholder="汤品名称" required></div>
+                        <div class="col-md-4"><input class="form-control" type="date" name="supply_date" required></div>
+                        <div class="col-12"><button class="btn btn-dark px-4" type="submit">新增汤品</button></div>
+                    </form>
+                    <div class="stack-list mini-scroll">
+                        {% for soup in soups %}
+                            <div class="info-block">
+                                <div class="fw-semibold">{{ soup.soup_name }}</div>
+                                <div class="soft-text small">{{ soup.branch.name }} / {{ soup.supply_date }}</div>
+                            </div>
+                        {% else %}
+                            <div class="info-block soft-text">暂无汤品记录。</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="catalog-secondary">
+                <div class="surface-card">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">调料维护</h4>
+                            <div class="soft-text">设置附加调料与附加价格。</div>
+                        </div>
+                    </div>
+                    <form method="post" action="/manager/condiments" class="row g-3 mb-4">
+                        <div class="col-md-5"><input class="form-control" name="name" placeholder="调料名称" required></div>
+                        <div class="col-md-3"><input class="form-control" name="extra_price" placeholder="附加价格" required></div>
+                        <div class="col-md-4"><textarea class="form-control" name="description" rows="1" placeholder="描述"></textarea></div>
+                        <div class="col-12"><button class="btn btn-outline-dark px-4" type="submit">新增调料</button></div>
+                    </form>
+                    <div class="chip-cloud">
+                        {% for condiment in condiments %}
+                            <span class="token-chip">{{ condiment.name }} / ￥{{ condiment.extra_price|money }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div class="card-title-line">
+                        <div>
+                            <h4 class="fw-bold">饮料维护</h4>
+                            <div class="soft-text">新增饮料并切换上架状态。</div>
+                        </div>
+                    </div>
+                    <form method="post" action="/manager/drinks" class="row g-3 mb-4">
+                        <div class="col-md-4"><input class="form-control" name="name" placeholder="饮料名称" required></div>
+                        <div class="col-md-3"><input class="form-control" name="price" placeholder="价格" required></div>
+                        <div class="col-md-5"><textarea class="form-control" name="description" rows="1" placeholder="描述"></textarea></div>
+                        <div class="col-12"><button class="btn btn-warning px-4" type="submit">新增饮料</button></div>
+                    </form>
+                    <div class="stack-list">
+                        {% for drink in drinks %}
+                            <div class="info-block">
+                                <div class="summary-row">
+                                    <div>
+                                        <div class="fw-semibold">{{ drink.name }}</div>
+                                        <div class="soft-text small">￥{{ drink.price|money }}</div>
+                                    </div>
+                                    <form method="post" action="/manager/drinks/{{ drink.id }}/toggle" class="mb-0">
+                                        <button class="btn btn-sm {% if drink.is_available %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                                            {% if drink.is_available %}下架{% else %}上架{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-grid two">
+            <div class="surface-card">
+                <div class="card-title-line">
+                    <div>
+                        <h4 class="fw-bold">菜品维护与调料绑定</h4>
+                        <div class="soft-text">新增菜品，并把调料绑定到对应菜品上。</div>
+                    </div>
+                </div>
+                <form method="post" action="/manager/dishes" class="row g-3 mb-4">
+                    <div class="col-md-3"><input class="form-control" name="name" placeholder="菜品名称" required></div>
+                    <div class="col-md-3"><input class="form-control" name="category" placeholder="类别，例如荤菜、素菜" required></div>
+                    <div class="col-md-2"><input class="form-control" name="price" placeholder="价格" required></div>
+                    <div class="col-md-4"><textarea class="form-control" name="description" rows="1" placeholder="描述"></textarea></div>
+                    <div class="col-12"><button class="btn btn-warning px-4" type="submit">新增菜品</button></div>
+                </form>
+
+                <div class="stack-list">
+                    {% for dish in dishes %}
+                        <div class="info-block">
+                            <div class="summary-row mb-3">
+                                <div>
+                                    <div class="fw-semibold">{{ dish.name }}</div>
+                                    <div class="soft-text small">{{ dish.category }} / ￥{{ dish.price|money }}</div>
+                                </div>
+                                <form method="post" action="/manager/dishes/{{ dish.id }}/toggle" class="mb-0">
+                                    <button class="btn btn-sm {% if dish.is_available %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                                        {% if dish.is_available %}下架{% else %}上架{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                            <form method="post" action="/manager/dishes/{{ dish.id }}/condiments">
+                                <label class="form-label small">绑定调料</label>
+                                <select class="form-select form-select-sm mb-2" name="condiment_ids" multiple size="4">
+                                    {% for condiment in condiments %}
+                                        <option value="{{ condiment.id }}" {% if condiment in dish.condiments %}selected{% endif %}>
+                                            {{ condiment.name }}{% if condiment.extra_price > 0 %}（+￥{{ condiment.extra_price|money }}）{% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-outline-dark btn-sm" type="submit">保存调料绑定</button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="card-title-line">
+                    <div>
+                        <h4 class="fw-bold">套餐维护</h4>
+                        <div class="soft-text">管理两菜套餐与三菜套餐的基础价格和可用状态。</div>
+                    </div>
+                </div>
+                <form method="post" action="/manager/combos" class="row g-3 mb-4">
+                    <div class="col-md-4"><input class="form-control" name="name" placeholder="套餐名称" required></div>
+                    <div class="col-md-3">
+                        <select class="form-select" name="dish_count" required>
+                            <option value="2">两菜套餐</option>
+                            <option value="3">三菜套餐</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2"><input class="form-control" name="base_price" placeholder="价格" required></div>
+                    <div class="col-md-3"><textarea class="form-control" name="description" rows="1" placeholder="描述"></textarea></div>
+                    <div class="col-12"><button class="btn btn-warning px-4" type="submit">新增套餐</button></div>
+                </form>
+
+                <div class="stack-list">
+                    {% for combo in combos %}
+                        <div class="info-block">
+                            <div class="summary-row">
+                                <div>
+                                    <div class="fw-semibold">{{ combo.name }}</div>
+                                    <div class="soft-text small">{{ combo.dish_count }} 道菜 / ￥{{ combo.base_price|money }}</div>
+                                </div>
+                                <form method="post" action="/manager/combos/{{ combo.id }}/toggle" class="mb-0">
+                                    <button class="btn btn-sm {% if combo.is_available %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                                        {% if combo.is_available %}停用{% else %}启用{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="soft-text small mt-2">{{ combo.description or "暂无描述" }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

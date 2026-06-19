@@ -1,0 +1,60 @@
+{# 后台订单处理页：经理按允许的状态流转规则更新订单状态。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>订单处理</h1>
+                <p>经理可以查看所有订单，并按状态流转规则更新订单处理进度。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/manager" class="btn btn-outline-dark px-4">返回后台首页</a>
+            </div>
+        </div>
+
+        <div class="surface-card table-shell">
+            <div class="table-responsive">
+                <table class="table table-stack-sm align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>订单号</th>
+                        <th>顾客</th>
+                        <th>分店</th>
+                        <th>金额</th>
+                        <th>状态更新</th>
+                        <th>更新时间</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td data-label="订单号" class="fw-semibold">{{ order.order_no }}</td>
+                            <td data-label="顾客">{{ order.user.full_name }}</td>
+                            <td data-label="分店">{{ order.branch.name }}</td>
+                            <td data-label="金额">￥{{ order.total_amount|money }}</td>
+                            <td data-label="状态更新">
+                                <form method="post" action="/manager/orders/{{ order.id }}/status" class="status-form">
+                                    <select class="form-select form-select-sm" name="status">
+                                        {% for status in status_options %}
+                                            <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status|status_label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="btn btn-warning btn-sm" type="submit">保存</button>
+                                </form>
+                            </td>
+                            <td data-label="更新时间">{{ order.updated_at|bj_datetime }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 soft-text">当前还没有订单记录。</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

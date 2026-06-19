@@ -1,0 +1,131 @@
+{# 后台折扣管理页：维护折扣规则、有效期和启停状态。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>折扣管理</h1>
+                <p>只有经理可以创建折扣规则、设置有效期，并根据需要启用或停用折扣。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/manager" class="btn btn-outline-dark px-4">返回后台首页</a>
+            </div>
+        </div>
+
+        <div class="surface-card mb-4">
+            <div class="card-title-line">
+                <div>
+                    <h4 class="fw-bold">新增折扣规则</h4>
+                    <div class="soft-text">折扣对象支持菜品、饮料和套餐，折扣率例如 0.80 表示 8 折。</div>
+                </div>
+            </div>
+
+            <form method="post" action="/manager/discounts" class="row g-3 mb-4">
+                <div class="col-md-2">
+                    <label class="form-label">对象类型</label>
+                    <select class="form-select" name="target_type" required>
+                        <option value="dish">菜品</option>
+                        <option value="drink">饮料</option>
+                        <option value="combo">套餐</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">对象 ID</label>
+                    <input class="form-control" name="target_id" placeholder="例如 1" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">折扣率</label>
+                    <input class="form-control" name="discount_rate" placeholder="0.80" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">开始日期</label>
+                    <input class="form-control" type="date" name="start_date" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">结束日期</label>
+                    <input class="form-control" type="date" name="end_date" required>
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-warning px-4" type="submit">新增折扣规则</button>
+                </div>
+            </form>
+
+            <div class="section-grid three">
+                <div class="info-block">
+                    <div class="fw-semibold mb-2">菜品 ID 对照</div>
+                    <div class="chip-cloud">
+                        {% for item in dishes %}
+                            <span class="token-chip">{{ item.id }} - {{ item.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="info-block">
+                    <div class="fw-semibold mb-2">饮料 ID 对照</div>
+                    <div class="chip-cloud">
+                        {% for item in drinks %}
+                            <span class="token-chip">{{ item.id }} - {{ item.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="info-block">
+                    <div class="fw-semibold mb-2">套餐 ID 对照</div>
+                    <div class="chip-cloud">
+                        {% for item in combos %}
+                            <span class="token-chip">{{ item.id }} - {{ item.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="surface-card table-shell">
+            <div class="table-responsive">
+                <table class="table table-stack-sm align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>类型</th>
+                        <th>对象 ID</th>
+                        <th>折扣率</th>
+                        <th>有效期</th>
+                        <th>审批人</th>
+                        <th>状态</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for discount in discounts %}
+                        <tr>
+                            <td data-label="ID" class="fw-semibold">{{ discount.id }}</td>
+                            <td data-label="类型">{{ discount.target_type }}</td>
+                            <td data-label="对象 ID">{{ discount.target_id }}</td>
+                            <td data-label="折扣率">{{ discount.discount_rate }}</td>
+                            <td data-label="有效期">{{ discount.start_date }} ~ {{ discount.end_date }}</td>
+                            <td data-label="审批人">{{ discount.approved_by.full_name }}</td>
+                            <td data-label="状态">
+                                <span class="status-pill {% if discount.is_active %}completed{% else %}cancelled{% endif %}">
+                                    {{ "active" if discount.is_active else "inactive" }}
+                                </span>
+                            </td>
+                            <td data-label="操作" class="text-end">
+                                <form method="post" action="/manager/discounts/{{ discount.id }}/toggle" class="mb-0">
+                                    <button class="btn btn-sm {% if discount.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                                        {% if discount.is_active %}停用{% else %}启用{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 soft-text">当前还没有折扣规则。</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

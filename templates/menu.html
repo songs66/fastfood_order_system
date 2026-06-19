@@ -1,0 +1,171 @@
+{# 菜单页：展示分店、当日汤品、菜品、饮料和套餐入口。 #}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>菜单浏览</h1>
+                <p>选择配送分店、查看当天汤品，并将菜品、饮料或套餐加入购物车。</p>
+            </div>
+            <div class="page-actions">
+                <a href="/cart" class="btn btn-dark px-4">查看购物车</a>
+            </div>
+        </div>
+
+        <div class="section-grid two mb-4">
+            <div class="surface-card">
+                <div class="card-title-line">
+                    <div>
+                        <h4 class="fw-bold">可配送分店</h4>
+                        <div class="soft-text">结算时可从这些门店中选择配送分店。</div>
+                    </div>
+                </div>
+                <div class="stack-list">
+                    {% for branch in branches %}
+                        <div class="info-block">
+                            <div class="fw-semibold">{{ branch.name }}</div>
+                            <div class="soft-text">{{ branch.address }}</div>
+                            <div class="soft-text">{{ branch.phone or "暂无联系电话" }}</div>
+                        </div>
+                    {% else %}
+                        <div class="info-block soft-text">暂无分店数据。</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="card-title-line">
+                    <div>
+                        <h4 class="fw-bold">今日汤品</h4>
+                        <div class="soft-text">套餐默认包含米饭和对应分店当天供应的汤品。</div>
+                    </div>
+                </div>
+                <div class="stack-list">
+                    {% for soup in soups %}
+                        <div class="info-block">
+                            <div class="fw-semibold">{{ soup.soup_name }}</div>
+                            <div class="soft-text">{{ soup.branch.name }} / {{ soup.supply_date }}</div>
+                        </div>
+                    {% else %}
+                        <div class="info-block soft-text">今天尚未录入汤品。</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h2 class="section-title">菜品</h2>
+            <div class="menu-grid dishes">
+                {% for row in dish_items %}
+                    {% set dish = row.item %}
+                    <div class="menu-card">
+                        <div class="surface-card">
+                            <div class="card-title-line">
+                                <div>
+                                    <h5 class="fw-bold">{{ dish.name }}</h5>
+                                    <div class="soft-text">{{ dish.category }}</div>
+                                </div>
+                                <span class="badge text-bg-secondary">{{ dish.category }}</span>
+                            </div>
+                            <p class="soft-text mb-3">{{ dish.description or "暂无描述" }}</p>
+                            <div class="price-inline mb-3">
+                                <span class="price-tag">￥{{ row.final_price|money }}</span>
+                                {% if row.has_discount %}
+                                    <span class="text-decoration-line-through soft-text">￥{{ dish.price|money }}</span>
+                                    <span class="badge text-bg-danger">{{ (row.discount_rate * 10)|round(1) }} 折</span>
+                                {% endif %}
+                            </div>
+
+                            <form method="post" action="/menu/add-dish" class="mt-auto">
+                                <input type="hidden" name="dish_id" value="{{ dish.id }}">
+                                <div class="mb-3">
+                                    <label class="form-label">数量</label>
+                                    <input type="number" name="quantity" min="1" value="1" class="form-control">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">可选调料</label>
+                                    <div class="compact-list">
+                                        {% for condiment in dish.condiments %}
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="condiment_ids" value="{{ condiment.id }}" id="dish-{{ dish.id }}-condiment-{{ condiment.id }}">
+                                                <label class="form-check-label small" for="dish-{{ dish.id }}-condiment-{{ condiment.id }}">
+                                                    {{ condiment.name }}{% if condiment.extra_price > 0 %}（+￥{{ condiment.extra_price|money }}）{% endif %}
+                                                </label>
+                                            </div>
+                                        {% else %}
+                                            <div class="soft-text small">该菜暂无可选调料。</div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100">加入购物车</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h2 class="section-title">饮料</h2>
+            <div class="menu-grid drinks">
+                {% for row in drink_items %}
+                    {% set drink = row.item %}
+                    <div class="menu-card">
+                        <div class="surface-card">
+                            <div class="card-title-line">
+                                <h5 class="fw-bold">{{ drink.name }}</h5>
+                            </div>
+                            <p class="soft-text mb-3">{{ drink.description or "暂无描述" }}</p>
+                            <div class="price-inline mb-3">
+                                <span class="price-tag">￥{{ row.final_price|money }}</span>
+                                {% if row.has_discount %}
+                                    <span class="text-decoration-line-through soft-text">￥{{ drink.price|money }}</span>
+                                {% endif %}
+                            </div>
+                            <form method="post" action="/menu/add-drink" class="mt-auto">
+                                <input type="hidden" name="drink_id" value="{{ drink.id }}">
+                                <div class="mb-3">
+                                    <label class="form-label">数量</label>
+                                    <input type="number" name="quantity" min="1" value="1" class="form-control">
+                                </div>
+                                <button type="submit" class="btn btn-outline-dark w-100">加入购物车</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <h2 class="section-title">套餐</h2>
+            <div class="menu-grid combos">
+                {% for row in combo_items %}
+                    {% set combo = row.item %}
+                    <div class="menu-card">
+                        <div class="surface-card">
+                            <div class="card-title-line">
+                                <div>
+                                    <h4 class="fw-bold">{{ combo.name }}</h4>
+                                    <div class="soft-text">{{ combo.dish_count }} 道菜 + 米饭 + 当日汤品</div>
+                                </div>
+                                <span class="badge text-bg-warning text-dark">{{ combo.dish_count }} 菜</span>
+                            </div>
+                            <p class="soft-text mb-3">{{ combo.description or "支持自由组合菜品的定制套餐。" }}</p>
+                            <div class="price-inline mb-3">
+                                <span class="price-tag">￥{{ row.final_price|money }}</span>
+                                {% if row.has_discount %}
+                                    <span class="text-decoration-line-through soft-text">￥{{ combo.base_price|money }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="detail-note mb-3">进入定制页后可以选择具体菜品，并为每道菜附加调料。</div>
+                            <a href="/menu/combo/{{ combo.id }}" class="btn btn-dark">定制套餐</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
